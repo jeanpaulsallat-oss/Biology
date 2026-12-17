@@ -1,0 +1,996 @@
+<title>Double Helix Casebook</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: a lab-notebook case file (left) beside a live model-building bench (right); graph-paper ground. */
+:root{
+  --paper:#EAF0F4; --sheet:#FFFFFF; --ink:#142033; --muted:#566377; --line:#C8D2DC;
+  --grid:rgba(35,70,168,.07); --accent:#2346A8; --accent-ink:#FFFFFF; --accent-soft:#E2E9FA;
+  --A:#D24343; --T:#D4960F; --G:#278F52; --C:#3A6FD8;
+  --ok:#1D7F45; --okbg:#E1F2E7; --bad:#B63A26; --badbg:#FBE8E3;
+  --film:#0D141D; --filmfg:#DCE6F0;
+  --display:'Bricolage Grotesque','Segoe UI',system-ui,sans-serif;
+  --body:'Atkinson Hyperlegible',system-ui,-apple-system,sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#0E1521; --sheet:#162030; --ink:#E5EBF3; --muted:#9AA8BA; --line:#2A3850;
+  --grid:rgba(126,162,255,.06); --accent:#86A7FF; --accent-ink:#0B1220; --accent-soft:#1E2B47;
+  --A:#F07272; --T:#F0BE4A; --G:#4CC384; --C:#719DFF;
+  --ok:#5BD08F; --okbg:#13301F; --bad:#F2917B; --badbg:#3A1D17;
+  --film:#060A0F; --filmfg:#DCE6F0; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#0E1521; --sheet:#162030; --ink:#E5EBF3; --muted:#9AA8BA; --line:#2A3850;
+  --grid:rgba(126,162,255,.06); --accent:#86A7FF; --accent-ink:#0B1220; --accent-soft:#1E2B47;
+  --A:#F07272; --T:#F0BE4A; --G:#4CC384; --C:#719DFF;
+  --ok:#5BD08F; --okbg:#13301F; --bad:#F2917B; --badbg:#3A1D17;
+  --film:#060A0F; --filmfg:#DCE6F0; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background-color:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.55;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:24px 24px;}
+.wrap{max-width:1180px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 48px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;line-height:1.15;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.mono{font-family:var(--mono)}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+
+/* header */
+.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 24px;margin-bottom:14px}
+.top h1{font-size:clamp(28px,4.2vw,44px);font-weight:800;letter-spacing:-.02em}
+.top h1 span{color:var(--accent)}
+.scorebox{display:flex;gap:18px;align-items:baseline;font-family:var(--mono);font-size:14px;color:var(--muted)}
+.scorebox b{font-size:22px;color:var(--ink);font-variant-numeric:tabular-nums}
+
+/* timeline stepper */
+.steps{overflow-x:auto;margin-bottom:20px;padding-bottom:4px}
+.steps ol{list-style:none;display:flex;gap:6px;margin:0;padding:0;min-width:max-content}
+.steps button{display:flex;flex-direction:column;align-items:flex-start;gap:0;border:1.5px solid var(--line);background:var(--sheet);border-radius:8px;padding:6px 12px;min-width:92px;text-align:left}
+.steps button .y{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.steps button .n{font-size:14px;font-weight:700}
+.steps button[aria-current="step"]{border-color:var(--accent);background:var(--accent-soft)}
+.steps button.done .y::after{content:" ✓";color:var(--ok);font-weight:700}
+.steps button:disabled{opacity:.45;cursor:not-allowed}
+
+/* main grid */
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:22px;align-items:start}
+@media (max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}.bench{position:static!important}}
+.file{background:var(--sheet);border:1.5px solid var(--line);border-radius:12px;padding:clamp(18px,3vw,30px);min-width:0;display:flex;flex-direction:column;gap:20px}
+.filehead{display:flex;flex-direction:column;gap:6px;border-bottom:1.5px dashed var(--line);padding-bottom:16px}
+.filehead h2{font-size:clamp(24px,3.2vw,32px);font-weight:700}
+.who{color:var(--muted);font-size:15px}
+.intro p{margin:0 0 10px;max-width:68ch}
+.intro p:last-child{margin-bottom:0}
+
+/* evidence panels */
+.evidence{border:1.5px solid var(--line);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.evidence h3{font-size:17px;font-weight:700;display:flex;gap:8px;align-items:center}
+.evidence h3::before{content:"";width:10px;height:10px;border-radius:2px;background:var(--accent);flex:none}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600}
+td.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.btn{border:1.5px solid var(--accent);background:var(--accent);color:var(--accent-ink);border-radius:8px;padding:8px 16px;font-weight:700}
+.btn.ghost{background:transparent;color:var(--accent)}
+.btn.sm{padding:5px 10px;font-size:14px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.result-ok{color:var(--ok);font-weight:700}
+.result-no{color:var(--bad);font-weight:700}
+.gate{font-size:14px;color:var(--muted);font-style:italic}
+.row{display:flex;flex-wrap:wrap;gap:12px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.mini{border:1px solid var(--line);border-radius:8px;padding:12px;display:flex;flex-direction:column;gap:10px;align-items:flex-start;min-width:0}
+.mini svg{width:100%;max-width:260px;height:auto;align-self:center}
+.cap{font-size:14px;color:var(--muted);margin:0}
+
+/* film */
+.film{position:relative;background:var(--film);border-radius:8px;overflow:hidden;max-width:420px;width:100%;aspect-ratio:1/1;align-self:center}
+.film canvas{width:100%;height:100%;display:block}
+.hot{position:absolute;transform:translate(-50%,-50%);width:34px;height:34px;border-radius:50%;border:2px solid #FFD36B;background:rgba(13,20,29,.75);color:#FFD36B;font-family:var(--mono);font-weight:600;font-size:15px}
+.hot.seen{background:#FFD36B;color:#0D141D}
+.notes{display:flex;flex-direction:column;gap:8px;margin:0;padding:0;list-style:none}
+.notes li{font-size:15px;border-left:3px solid var(--accent);padding:4px 0 4px 10px}
+
+/* base picker */
+.picker{display:flex;flex-wrap:wrap;gap:16px;align-items:center}
+.picker .side{display:flex;gap:6px;align-items:center}
+.basebtn{width:44px;height:44px;border-radius:8px;border:2px solid var(--line);background:var(--sheet);font-family:var(--display);font-weight:800;font-size:20px}
+.basebtn[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 -4px 0 var(--bc)}
+.verdict{font-weight:700}
+
+/* tasks */
+.task{display:flex;flex-direction:column;gap:12px;border-top:1.5px dashed var(--line);padding-top:18px}
+.task .q{font-size:18px;font-weight:700;max-width:66ch}
+.task .qn{font-family:var(--mono);font-size:12px;color:var(--accent);letter-spacing:.1em;text-transform:uppercase}
+.opts{display:grid;gap:8px}
+.opt{text-align:left;border:1.5px solid var(--line);background:var(--sheet);border-radius:8px;padding:10px 14px;display:flex;flex-direction:column;gap:4px}
+.opt:hover:not(:disabled){border-color:var(--accent)}
+.opt.wrong{border-color:var(--bad);background:var(--badbg)}
+.opt.right{border-color:var(--ok);background:var(--okbg)}
+.opt:disabled{cursor:default}
+.opt .fb{font-size:14px;font-weight:400}
+.opt.wrong .fb{color:var(--bad)}
+.opt.right .fb{color:var(--ok)}
+.numrow{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}
+.numrow label{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:700}
+.numrow input{width:110px;font:inherit;font-family:var(--mono);padding:8px 10px;border:1.5px solid var(--line);border-radius:8px;background:var(--sheet);color:var(--ink)}
+.numrow input.bad{border-color:var(--bad);background:var(--badbg)}
+.numrow input.good{border-color:var(--ok);background:var(--okbg)}
+.hint{font-size:15px;background:var(--accent-soft);border-radius:8px;padding:10px 12px;max-width:68ch}
+.okmsg{font-size:15px;color:var(--ok);font-weight:700}
+.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 3px;font-family:var(--mono);font-size:14px;line-height:1.3}
+.frac span:first-child{border-bottom:1.5px solid currentColor;padding:0 4px}
+.frac span:last-child{padding:0 4px}
+.work{display:flex;flex-wrap:wrap;align-items:center;gap:4px;font-family:var(--mono);font-size:14px;margin-top:6px}
+
+/* entry card */
+.entry{border:2px solid var(--ok);background:var(--okbg);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.entry .eyebrow{color:var(--ok)}
+.entry h3{font-size:20px}
+.entry p{margin:0;max-width:66ch}
+.nav{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+
+/* bench */
+.bench{position:sticky;top:16px;background:var(--sheet);border:1.5px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.bench h2{font-size:20px}
+.bench canvas{width:100%;height:340px;display:block;border-radius:8px;background:var(--paper)}
+.blue{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.blue li{display:grid;grid-template-columns:44px 1fr;gap:8px;font-size:14px;align-items:baseline}
+.blue .yr{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.blue li.locked span:last-child{color:var(--muted);opacity:.6}
+.blue li.got span:last-child{font-weight:700}
+
+/* start + finale */
+.start label{font-weight:700;display:flex;flex-direction:column;gap:6px;max-width:320px}
+.start input{font:inherit;padding:10px 12px;border:1.5px solid var(--line);border-radius:8px;background:var(--sheet);color:var(--ink)}
+.roles{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:0;padding:0;list-style:none}
+.roles li{border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:15px}
+.roles b{display:block;font-family:var(--display)}
+.big{font-family:var(--display);font-size:56px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.disc{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px;max-width:68ch}
+.credits{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;list-style:none;margin:0;padding:0}
+.credits li{border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:14px}
+.credits b{font-family:var(--display);font-size:16px;display:block}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+.rot g.spin{transition:transform .9s ease;transform-origin:130px 90px}
+/* 3D stage */
+.stage3d{position:relative;height:340px;background:var(--film);border-radius:8px;overflow:hidden}
+.stage3d.tall{height:430px}
+.stage3d canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+.stage3d canvas:active{cursor:grabbing}
+.stagehint{position:absolute;left:10px;bottom:8px;font-family:var(--mono);font-size:12px;color:var(--filmfg);opacity:.75;pointer-events:none}
+.viewbtn{position:absolute;right:8px;top:8px;border:1px solid rgba(220,230,240,.4);background:rgba(13,20,29,.6);color:var(--filmfg);border-radius:6px;padding:4px 10px;font-size:13px}
+@media (max-width:600px){.stage3d{height:300px}.stage3d.tall{height:370px}}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{background:#0D141D;border-radius:4px;width:22px;height:18px;display:inline-flex;align-items:center;justify-content:center}
+.lg-don{width:0;height:0;border-top:5px solid transparent;border-bottom:5px solid transparent;border-left:10px solid #F4F7FB}
+.lg-acc{width:10px;height:10px;border:2.5px solid #FFCF5A;border-radius:50%}
+.lg-bond{width:14px;border-top:3px dashed #5BD08F}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-family:var(--mono);font-size:13px;border:1.5px solid var(--line);border-radius:999px;padding:2px 10px}
+.chip.cur{border-color:var(--accent);color:var(--accent);font-weight:600}
+.chip.ok{border-color:var(--ok);color:var(--ok)}
+.sliders{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.sliders label{display:flex;flex-direction:column;gap:4px;font-weight:700;font-size:15px}
+.sliders output{font-family:var(--mono);font-weight:600;color:var(--accent)}
+.sliders input{width:100%;accent-color:var(--accent)}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div>
+      <div class="eyebrow">Case file · Cambridge &amp; London · 1944–1953</div>
+      <h1>Double Helix <span>Casebook</span></h1>
+    </div>
+    <div class="scorebox" aria-live="polite">
+      <div>Team <b id="teamName">—</b></div>
+      <div>Points <b id="score">0</b><span id="maxScore"></span></div>
+    </div>
+  </header>
+  <nav class="steps" aria-label="Evidence timeline"><ol id="steps"></ol></nav>
+  <div class="grid">
+    <main class="file" id="file"></main>
+    <aside class="bench" aria-label="Model bench">
+      <div>
+        <div class="eyebrow">Your model</div>
+        <h2>The model bench</h2>
+      </div>
+      <canvas id="helix" aria-label="DNA model that builds as evidence is confirmed" role="img"></canvas>
+      <ul class="blue" id="blueprint"></ul>
+    </aside>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+const BASECOL = b => `var(--${b})`;
+const frac = (n,d) => `<span class="frac"><span>${n}</span><span>${d}</span></span>`;
+
+/* ---------------- content ---------------- */
+const STATIONS = [
+{ id:'avery', year:'1944', short:'Transforming principle',
+  title:'The transforming principle',
+  who:'Oswald Avery, Colin MacLeod & Maclyn McCarty · Rockefeller Institute, New York',
+  intro:[`Harmless “rough” (R) pneumonia bacteria can turn into deadly “smooth” (S) bacteria when they are mixed with an extract from <b>dead</b> S bacteria. Something in that extract carries the instructions.`,
+         `The extract contains protein, RNA, and DNA. Avery’s team used enzymes to destroy one type of molecule at a time. Run each trial to see what happens.`],
+  visual:'avery', gate:'Run all four trials to unlock the question.',
+  tasks:[
+   {type:'mc', q:'Which molecule carries the instructions that transform R bacteria into S bacteria?', opts:[
+     ['Protein','Destroying protein did not stop the transformation, so the instructions survived without it.'],
+     ['RNA','Destroying RNA did not stop the transformation either.'],
+     ['DNA','Correct. Only the DNA-destroying enzyme stopped transformation. No DNA, no instructions.',true],
+     ['The sugar coat of the S cells','The smooth sugar coat is the trait that gets passed on. It is the result of the instructions, not the instructions.']]}
+  ],
+  entry:['DNA carries hereditary information','Whatever its structure is, DNA must be able to store instructions and be copied. Many scientists still doubted this in 1944, because DNA seemed too simple.']
+},
+{ id:'chargaff', year:'1950', short:"Chargaff's rules",
+  title:'Counting the bases',
+  who:'Erwin Chargaff · Columbia University, New York',
+  intro:[`DNA is built from four bases: <b>adenine (A)</b>, <b>thymine (T)</b>, <b>guanine (G)</b>, and <b>cytosine (C)</b>. Chargaff measured how much of each base was in the DNA of many different organisms.`,
+         `Study the data. The percentages are different for every organism, but a pattern hides inside them.`],
+  visual:'chargaff',
+  tasks:[
+   {type:'mc', q:'Which statement is true for every organism in the table?', opts:[
+     ['All four bases are equal, about 25% each','Only E. coli comes close. Human DNA is 30.9% A but only 19.9% G.'],
+     ['The amount of A matches T, and the amount of G matches C','Correct. A ≈ T and G ≈ C in every organism, even though the totals differ.',true],
+     ['The amount of A matches G, and T matches C','Check the human row: A is 30.9% but G is 19.9%.'],
+     ['Every organism has the same percentages','Sea urchin DNA is 32.8% A, but E. coli DNA is 24.7% A.']]},
+   {type:'num', q:'A mystery organism’s DNA is 21% adenine. Use Chargaff’s pattern to predict the other three bases.',
+     fields:[['Thymine (T)',21],['Guanine (G)',29],['Cytosine (C)',29]], unit:'%',
+     hint:`A matches T. All four bases must add up to 100%. That leaves 100 − 21 − 21 = 58% for G and C together.`,
+     ok:`Correct: T = 21%, and the remaining 58% splits evenly, so G = C = 29%.`}
+  ],
+  entry:['A = T and G = C','Chargaff did not know why this was true. The final model would have to explain it.']
+},
+{ id:'hershey', year:'1952', short:'Blender experiment',
+  title:'The blender experiment',
+  who:'Alfred Hershey & Martha Chase · Cold Spring Harbor Laboratory, New York',
+  intro:[`Viruses called <b>phages</b> infect bacteria by injecting something into them. A phage is made of only two things: a protein coat and DNA.`,
+         `Protein contains sulfur, but DNA does not. DNA is rich in phosphorus, but protein has very little. So Hershey and Chase labeled one batch of phages with radioactive sulfur (³⁵S) and another batch with radioactive phosphorus (³²P). After infection, they used a kitchen blender to knock the empty coats off, then spun the tubes. Bacteria sink to the bottom as a pellet. Empty coats stay in the liquid.`],
+  visual:'hershey', gate:'Run both batches to unlock the questions.',
+  tasks:[
+   {type:'mc', q:'What entered the bacteria and directed them to make new phages?', opts:[
+     ['The protein coat','The ³⁵S protein label stayed in the liquid with the empty coats. Protein stayed outside.'],
+     ['DNA','Correct. The ³²P DNA label ended up in the pellet, inside the bacteria.',true],
+     ['Both protein and DNA, equally','The two labels ended up in different places, so they did not enter equally.'],
+     ['Neither one','One of the labels did end up inside the bacteria. Check the pellets again.']]},
+   {type:'mc', q:'Why did they use sulfur to track protein and phosphorus to track DNA?', opts:[
+     ['They are the heaviest atoms in a virus','Weight was not the reason. The key is which molecule contains which element.'],
+     ['Each element is found mainly in one of the two molecules, so each label tracks only one molecule','Correct. Sulfur marks protein only, and phosphorus marks mostly DNA.',true],
+     ['Radioactive atoms make the phages stronger','Radioactivity was used only to trace where each molecule went.'],
+     ['Only sulfur can be detected in a pellet','Both labels could be measured anywhere in the tube.']]}
+  ],
+  entry:['Confirmed: DNA, not protein, is the genetic material','After 1952, many more scientists accepted that genes are made of DNA. The race to find its shape speeds up.']
+},
+{ id:'photo51', year:'1952', short:'Photo 51',
+  title:'Photo 51',
+  who:'Rosalind Franklin & Raymond Gosling · King’s College London · May 1952',
+  intro:[`Franklin aimed a beam of X-rays through a thin, wet fiber of DNA. The X-rays scatter off the repeating parts of the molecule and leave a pattern of spots on film. Reading that pattern is called <b>X-ray crystallography</b>, and Franklin was an expert.`,
+         `Her clearest image of the wet “B form” of DNA is known as Photo 51. In January 1953, Maurice Wilkins showed it to James Watson without Franklin’s knowledge. Tap the three numbered markers on this drawing of the pattern to read the clues.`],
+  visual:'photo51', gate:'Read all three clues on the film to unlock the questions.',
+  tasks:[
+   {type:'mc', q:'The pattern forms a large X. What shape does that tell you DNA has?', opts:[
+     ['A flat sheet','A flat sheet scatters X-rays into a different pattern.'],
+     ['A helix (spiral)','Correct. An X-shaped cross of spots is the signature of a helix.',true],
+     ['A sphere','A round molecule would scatter X-rays into rings, not an X.'],
+     ['A straight, unbranched chain','A straight chain does not produce the crossing arms of an X.']]},
+   {type:'num', q:'The helix repeats every 34 Å (one full turn). The bases are stacked 3.4 Å apart. How many bases fit in one turn?',
+     fields:[['Bases per turn',10]], unit:'',
+     hint:`Set it up with units that cancel: <div class="work">${frac('34 Å','1 turn')} × ${frac('1 base','3.4 Å')} = ?</div>`,
+     ok:`Correct. <div class="work">${frac('34 Å','1 turn')} × ${frac('1 base','3.4 Å')} = ${frac('10 bases','1 turn')}</div>`}
+  ],
+  entry:['A helix: 34 Å per turn, 10 bases per turn','The X-ray data also showed the molecule is about 20 Å wide all the way along. (1 Å, an angstrom, is one ten-billionth of a meter.)']
+},
+{ id:'backbone', year:'1953', short:'Inside or outside?',
+  title:'Inside or outside?',
+  who:'Linus Pauling (Caltech) vs. Rosalind Franklin’s data · February 1953',
+  intro:[`DNA strands have a <b>backbone</b> of alternating sugars and phosphates, with a base sticking off each sugar. Phosphate groups carry a negative charge, and they attract water.`,
+         `In early 1953, Linus Pauling, the most famous chemist in the world, published a model with <b>three</b> strands and the phosphate backbones packed together in the center. Franklin’s measurements showed that DNA soaks up water easily and changes shape when it gets wet. Compare the two designs.`],
+  visual:'backbone',
+  tasks:[
+   {type:'mc', q:'Franklin found that DNA attracts water easily. What does that suggest about the phosphate backbone?', opts:[
+     ['It is on the outside, in contact with the surrounding water','Correct. Water-loving phosphates belong on the surface of the molecule.',true],
+     ['It is hidden in the center, away from water','Then water could not reach the phosphates, and DNA would not soak it up so easily.'],
+     ['DNA has no phosphates','Every DNA nucleotide has a phosphate group.'],
+     ['Water fills the center of the helix instead of bases','The center is packed with bases, not water.']]},
+   {type:'mc', q:'Pauling packed negatively charged phosphates into the center of his model. Why is that a problem?', opts:[
+     ['Negative charges repel each other, so they would push the molecule apart','Correct. Pauling’s model only held together by treating the phosphates as uncharged, which they are not in a cell.',true],
+     ['Phosphates are too small to fit in the center','Size was not the main problem. Charge was.'],
+     ['Negative charges attract each other and would collapse the helix','Like charges repel. They do not attract.'],
+     ['Phosphates only exist in RNA','Phosphates are part of both DNA and RNA.']]}
+  ],
+  entry:['Backbone outside, bases inside','Watson and Crick spotted the error in Pauling’s model. With the backbones outside, the bases must point inward and meet in the middle.']
+},
+{ id:'pairing', year:'1953', short:'Cardboard bases',
+  title:'Cardboard bases',
+  who:'James Watson, with help from Jerry Donohue · Cavendish Laboratory, Cambridge · February 1953',
+  intro:[`You now know DNA is two strands wound into a helix, with the backbones on the outside, 20 Å apart. The bases point inward, so two bases must meet in the middle and fit exactly in that gap.`,
+         `<b>A</b> and <b>G</b> are <b>purines</b>: larger, with two rings. <b>C</b> and <b>T</b> are <b>pyrimidines</b>: smaller, with one ring. Each base also has an edge with hydrogen-bonding sites. A <b>donor</b> has a hydrogen sticking out; an <b>acceptor</b> can grab one. A bond forms only where a donor faces an acceptor.`,
+         `Watson cut bases out of cardboard. You get 3D models. Strand 1 is built for you. For each base, pick a partner, then turn and flip it until it fits. (Jerry Donohue helped Watson here: he pointed out that textbooks drew the bases in the wrong chemical form.)`],
+  visual:'pairing', gate:'Fit all four base pairs to unlock the questions.',
+  tasks:[
+   {type:'mc', q:'Why must every pair be one purine plus one pyrimidine?', opts:[
+     ['It keeps the helix the same width, 20 Å, all the way along','Correct. Two purines are too wide and two pyrimidines are too narrow.',true],
+     ['Purines and pyrimidines have opposite electric charges','They bond with hydrogen bonds, not because of opposite charges.'],
+     ['There are more purines than pyrimidines in DNA','Chargaff’s data show purines and pyrimidines are equal: A + G = T + C.'],
+     ['It is what makes the helix twist','The twist comes from how the bases stack, not from the purine–pyrimidine rule.']]},
+   {type:'mc', q:'Which pairs fit the 20 Å width and also explain Chargaff’s rule?', opts:[
+     ['A with G, and C with T','A–G is too wide (two purines) and C–T is too narrow (two pyrimidines).'],
+     ['A with T, and G with C','Correct. Each pair is 20 Å wide, and every A has a T partner, every G a C partner. That is why A = T and G = C.',true],
+     ['A with C, and G with T','These are the right width, but their hydrogen bonds don’t line up, and they wouldn’t give A = T.'],
+     ['Any base with any other base','Mixed pairs would make the helix bulge and pinch, and wouldn’t match Chargaff’s data.']]}
+  ],
+  entry:['A pairs with T, G pairs with C','A–T is held by 2 hydrogen bonds, G–C by 3. Each pair is the same width, so any sequence of bases fits inside the helix.']
+},
+{ id:'antiparallel', year:'1953', short:'Opposite directions',
+  title:'Opposite directions',
+  who:'Francis Crick · Cavendish Laboratory, Cambridge · February 1953',
+  intro:[`Each DNA strand has a direction, like an arrow. Chemists label the ends <b>5′</b> (“five prime”) and <b>3′</b>.`,
+         `A 1952 progress report from King’s College, including Franklin’s measurements, reached Crick through Max Perutz. Franklin’s data showed the DNA crystal has a special symmetry: the molecule looks the same after being turned upside down. Crick had studied exactly this kind of symmetry. Rotate both designs below to test them.`],
+  visual:'antiparallel', gate:'Rotate both designs to unlock the questions.',
+  tasks:[
+   {type:'mc', q:'Which design matches Franklin’s symmetry, looking the same after a 180° turn?', opts:[
+     ['Parallel: both strands point the same way','After a 180° turn, both arrows point up instead of down. It looks different.'],
+     ['Antiparallel: the strands point in opposite directions','Correct. Flip it over and it looks exactly the same.',true],
+     ['Both designs look the same after turning','Check the parallel design again. Its arrows reversed.'],
+     ['Neither design looks the same','One of them did match. Rotate them again and compare.']]},
+   {type:'mc', q:'If one strand runs 5′→3′ from top to bottom, how does its partner strand run?', opts:[
+     ['5′→3′ from top to bottom, the same way','That would be parallel, which does not match the symmetry.'],
+     ['5′→3′ from bottom to top, the opposite way','Correct. The partner strand is antiparallel.',true],
+     ['In no particular direction','Every DNA strand has a 5′ end and a 3′ end, so it always has a direction.'],
+     ['It loops around in a circle','The two strands wind around each other in a helix, each with its own direction.']]}
+  ],
+  entry:['The two strands run in opposite directions','Like two lanes of traffic, one strand runs 5′→3′ going down and its partner runs 5′→3′ going up. One step left: stack the pairs into a helix.']
+},
+{ id:'stack', year:'1953', short:'Stack & twist',
+  title:'Stack and twist',
+  who:'James Watson & Francis Crick’s metal model · Cavendish Laboratory · March 1953',
+  intro:[`Your base pairs fit. Now stack them into a molecule. Watson and Crick had the Cavendish machine shop cut metal plates for the bases, then clamped them onto a tall stand.`,
+         `Each base pair sits on top of the last one, raised by the <b>rise</b> and turned by the <b>twist</b>. Move the sliders until your model matches Photo 51: 3.4 Å between pairs and one full turn every 34 Å. Drag the model to look at it from any side.`],
+  visual:'stack', gate:'Adjust the twist and rise until your model matches Photo 51.',
+  tasks:[
+   {type:'num', q:'Suppose a different model twisted 30° per base pair and rose 2.6 Å per pair. Work out its pairs per turn and the length of one turn.',
+     fields:[['Pairs per turn',12],['Length of one turn (Å)',31.2]], unit:'',
+     hint:`Use two steps with units that cancel: <div class="work">${frac('360°','1 turn')} × ${frac('1 pair','30°')} = ?</div><div class="work">${frac('? pairs','1 turn')} × ${frac('2.6 Å','1 pair')} = ?</div>`,
+     ok:`Correct. <div class="work">${frac('360°','1 turn')} × ${frac('1 pair','30°')} = ${frac('12 pairs','1 turn')}</div><div class="work">${frac('12 pairs','1 turn')} × ${frac('2.6 Å','1 pair')} = ${frac('31.2 Å','1 turn')}</div>`},
+   {type:'mc', q:'Why can’t the rise between base pairs be much smaller than 3.4 Å?', opts:[
+     ['Each flat base pair is about 3.4 Å thick, so closer pairs would crash into each other','Correct. The bases stack like coins, touching but not overlapping.',true],
+     ['The backbone would become too long','A smaller rise would make the backbone shorter, not longer.'],
+     ['Hydrogen bonds only form between stacked pairs','Hydrogen bonds hold the two bases of a pair together, across the helix.'],
+     ['X-rays cannot measure anything smaller','X-ray patterns can reveal much smaller spacings than 3.4 Å.']]}
+  ],
+  entry:['10 pairs per turn: 36° twist, 3.4 Å rise','Your model now matches every piece of evidence. Watson and Crick finished their metal model in early March 1953. Their one-page paper appeared in <i>Nature</i> on 25 April 1953, beside papers by Wilkins’ group and by Franklin and Gosling.']
+}
+];
+
+const REVIEW = { id:'review', year:'Review', short:'Model review',
+  title:'Model review board',
+  who:'Check your model before you publish',
+  intro:[`Every claim in a scientific paper needs evidence behind it. Answer these questions to show your team understands each part of the model.`],
+  tasks:[
+   {type:'mc', q:'A DNA sample is 35% guanine. What percent is thymine?', opts:[
+     ['35%','35% is cytosine, which matches guanine.'],
+     ['15%','Correct. G = C = 35%, so A + T = 30%, and T = 15%.',true],
+     ['30%','30% is A and T together. Split it in half.'],
+     ['65%','65% is everything that is not guanine.']]},
+   {type:'mc', q:'Which piece of evidence showed directly that DNA is a helix?', opts:[
+     ['Chargaff’s base percentages','Those showed A = T and G = C, not the shape.'],
+     ['The X-shaped pattern in Franklin’s X-ray photo','Correct. Photo 51’s X is the signature of a helix.',true],
+     ['The Hershey–Chase blender experiment','That showed DNA is the genetic material, not its shape.'],
+     ['Avery’s enzyme trials','Those showed DNA carries the instructions, not its shape.']]},
+   {type:'mc', q:'Why can’t adenine pair with guanine inside the double helix?', opts:[
+     ['They are both purines, so the pair would be too wide','Correct. A purine–purine pair is about 25 Å, too wide for the 20 Å helix.',true],
+     ['They are both pyrimidines, so the pair would be too narrow','A and G are purines, the larger bases.'],
+     ['Adenine can only bond to phosphate','Adenine bonds to a sugar and pairs with thymine.'],
+     ['Guanine is not found in DNA','Guanine is one of DNA’s four bases.']]},
+   {type:'mc', q:'In the Watson–Crick model, what is found in the center of the helix?', opts:[
+     ['The sugar-phosphate backbones','That was Pauling’s mistake. The backbones are on the outside.'],
+     ['Stacked base pairs','Correct. The base pairs stack like steps in a spiral staircase.',true],
+     ['Water','Water surrounds the outside of the molecule.'],
+     ['Protein','DNA in the model contains no protein.']]},
+   {type:'mc', q:'Hershey and Chase found the ³²P label inside infected bacteria. What does that support?', opts:[
+     ['Protein is the genetic material','³²P labels DNA, not protein.'],
+     ['DNA is the genetic material','Correct. The DNA went in, and new phages came out.',true],
+     ['DNA is a double helix','The experiment says nothing about shape.'],
+     ['A pairs with T','The experiment says nothing about base pairing.']]},
+   {type:'mc', q:'One strand reads 5′-ATGC-3′. Written 5′→3′, what does its partner strand read?', opts:[
+     ['5′-TACG-3′','Those are the right partners, but the strand runs the opposite way. Read it from its own 5′ end.'],
+     ['5′-GCAT-3′','Correct. The partners are T-A-C-G running 3′→5′, which reads GCAT from 5′ to 3′.',true],
+     ['5′-ATGC-3′','That is the same strand, not its partner.'],
+     ['5′-CGTA-3′','That is the original strand backwards, not its partner.']]},
+   {type:'mc', q:'How many base pairs are in 3 full turns of the helix?', opts:[
+     ['3','Each turn holds more than one base pair.'],
+     ['10','10 is one turn.'],
+     ['30','Correct. 3 turns × 10 base pairs per turn = 30 base pairs.',true],
+     ['102','That is the length in angstroms (3 × 34 Å), not a count of base pairs.']]}
+  ]
+};
+const ALL = [...STATIONS, REVIEW];
+const TOTAL_TASKS = ALL.reduce((n,s)=>n+s.tasks.length,0);
+
+/* ---------------- state ---------------- */
+const KEY='dna-casebook-v1';
+let S = {view:'start', team:'', tasks:{}, vis:{}, done:{}};
+try{ const saved = JSON.parse(localStorage.getItem(KEY)||'null'); if(saved && saved.tasks) S = saved; }catch(e){}
+const save = ()=>{ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} };
+const vis = id => (S.vis[id] = S.vis[id] || {});
+const pts = t => t.solved ? (t.tries===1?10:t.tries===2?6:3) : 0;
+const score = () => Object.values(S.tasks).reduce((a,t)=>a+pts(t),0);
+const stationDone = st => st.tasks.every((_,i)=>S.tasks[st.id+':'+i]?.solved);
+const unlockedIndex = () => { let i=0; while(i<ALL.length && stationDone(ALL[i])) i++; return i; };
+
+/* ---------------- render ---------------- */
+const $ = id => document.getElementById(id);
+
+function renderSteps(){
+  const ui = unlockedIndex();
+  const items = [{id:'start',year:'Start',short:'Briefing'}, ...ALL, {id:'finale',year:'Publish',short:'The paper'}];
+  $('steps').innerHTML = items.map((s,i)=>{
+    const idx = i-1;
+    let disabled = false;
+    if(s.id==='finale') disabled = ui < ALL.length;
+    else if(idx>=0) disabled = idx > ui;
+    const done = idx>=0 && idx<ALL.length && stationDone(ALL[idx]);
+    return `<li><button data-go="${s.id}" ${disabled?'disabled':''} class="${done?'done':''}" ${S.view===s.id?'aria-current="step"':''}><span class="y">${s.year}</span><span class="n">${s.short}</span></button></li>`;
+  }).join('');
+  const cur = $('steps').querySelector('[aria-current]');
+  if(cur) cur.scrollIntoView({block:'nearest',inline:'nearest'});
+}
+
+function renderBlueprint(){
+  $('blueprint').innerHTML = STATIONS.map(st=>{
+    const got = stationDone(st);
+    return `<li class="${got?'got':'locked'}"><span class="yr">${st.year}</span><span>${got?st.entry[0]:'Locked: '+st.short}</span></li>`;
+  }).join('');
+  $('teamName').textContent = S.team || '—';
+  $('score').textContent = score();
+  $('maxScore').textContent = ' / '+TOTAL_TASKS*10;
+}
+
+function renderStart(){
+  return `<div class="filehead"><div class="eyebrow">Briefing</div><h2>It is 1953. What does DNA look like?</h2>
+  <div class="who">A race between labs in London, Cambridge, and California</div></div>
+  <div class="intro start">
+   <p>Scientists know DNA is in every cell, but nobody knows its shape. Without the shape, nobody can explain how DNA stores information or copies itself.</p>
+   <p>Your team will work through the real evidence in the order scientists found it. Along the way you will build the molecule yourself: fitting 3D base models together, then stacking and twisting them into a helix. Each answer you get right adds a part to the model on the bench. First-try answers earn 10 points, second tries 6, and later tries 3.</p>
+  </div>
+  <ul class="roles">
+   <li><b>Reader</b>Reads each case file aloud to the team.</li>
+   <li><b>Data analyst</b>Runs the experiments and reads the results.</li>
+   <li><b>Recorder</b>Writes each confirmed fact in a notebook.</li>
+   <li><b>Skeptic</b>Asks “What is the evidence?” before the team answers.</li>
+  </ul>
+  <div class="start row" style="align-items:flex-end">
+   <label for="teamInput">Team name<input id="teamInput" maxlength="24" placeholder="e.g. Lab Bench 4" value="${esc(S.team)}"></label>
+   <button class="btn" id="startBtn">${Object.keys(S.tasks).length?'Continue the case':'Open the first case file'}</button>
+   ${Object.keys(S.tasks).length?'<button class="btn ghost" id="resetBtn">Start over</button>':''}
+  </div>
+  <div id="resetConfirm"></div>`;
+}
+
+function esc(s){return String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+
+function renderStation(st){
+  const idx = ALL.indexOf(st);
+  const ready = !st.gate || vis(st.id).ready;
+  let h = `<div class="filehead"><div class="eyebrow">${st.id==='review'?'Final check':'Evidence '+(idx+1)+' of '+STATIONS.length+' · '+st.year}</div>
+    <h2>${st.title}</h2><div class="who">${st.who}</div></div>
+    <div class="intro">${st.intro.map(p=>`<p>${p}</p>`).join('')}</div>`;
+  if(st.visual) h += `<section class="evidence" id="vis">${visual(st)}</section>`;
+  if(!ready) h += `<p class="gate">${st.gate}</p>`;
+  else st.tasks.forEach((t,i)=>{ h += renderTask(st,t,i); });
+  if(stationDone(st)){
+    if(st.entry) h += `<div class="entry"><div class="eyebrow">Added to your model</div><h3>${st.entry[0]}</h3><p>${st.entry[1]}</p></div>`;
+  }
+  const prev = idx===0?'start':ALL[idx-1].id;
+  const next = idx===ALL.length-1?'finale':ALL[idx+1].id;
+  h += `<div class="nav"><button class="btn ghost" data-go="${prev}">← Back</button>
+    ${stationDone(st)?`<button class="btn" data-go="${next}">${next==='finale'?'Publish the model →':'Next case file →'}</button>`:''}</div>`;
+  return h;
+}
+
+function renderTask(st,t,i){
+  const key = st.id+':'+i;
+  const ts = S.tasks[key] || {tries:0,solved:false,picked:[],vals:[]};
+  const n = st.tasks.length>1 ? `<div class="qn">Question ${i+1} of ${st.tasks.length}</div>` : `<div class="qn">Question</div>`;
+  let h = `<div class="task">${n}<div class="q">${t.q}</div>`;
+  if(t.type==='mc'){
+    h += `<div class="opts">` + t.opts.map((o,j)=>{
+      const right = o[2] && ts.solved, wrong = ts.picked.includes(j);
+      const cls = right?'right':wrong?'wrong':'';
+      const fb = (right||wrong)?`<span class="fb">${o[1]}</span>`:'';
+      return `<button class="opt ${cls}" data-mc="${key}" data-j="${j}" ${ts.solved||wrong?'disabled':''}><span>${o[0]}</span>${fb}</button>`;
+    }).join('') + `</div>`;
+  } else {
+    h += `<div class="numrow">` + t.fields.map((f,j)=>{
+      const v = ts.vals[j] ?? '';
+      const state = ts.tries? (Math.abs(parseFloat(v)-f[1])<0.51?'good':'bad') : '';
+      return `<label for="n-${key}-${j}">${f[0]}<input id="n-${key}-${j}" inputmode="decimal" value="${esc(v)}" class="${state}" ${ts.solved?'disabled':''}>${t.unit?`<span class="cap">${t.unit}</span>`:''}</label>`;
+    }).join('') + (ts.solved?'':`<button class="btn" data-num="${key}">Check</button>`) + `</div>`;
+    if(ts.solved) h += `<div class="okmsg">${t.ok}</div>`;
+    else if(ts.tries) h += `<div class="hint"><b>Hint:</b> ${t.hint}</div>`;
+  }
+  return h + `</div>`;
+}
+
+/* ---------------- visuals ---------------- */
+function visual(st){
+  const v = vis(st.id);
+  switch(st.visual){
+  case 'avery': {
+    const rows = [['None (control)','—',true],['Protease','Protein',true],['RNase','RNA',true],['DNase','DNA',false]];
+    v.run = v.run || [];
+    return `<h3>Enzyme trials</h3><div class="tablewrap"><table><thead><tr><th>Enzyme added to extract</th><th>Destroys</th><th>Result after mixing with R cells</th></tr></thead><tbody>`+
+      rows.map((r,i)=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${v.run.includes(i)?(r[2]?'<span class="result-ok">S cells appear: transformed</span>':'<span class="result-no">Only R cells: no transformation</span>'):`<button class="btn sm" data-avery="${i}">Run trial</button>`}</td></tr>`).join('')+
+      `</tbody></table></div>`;
+  }
+  case 'chargaff': {
+    const d=[['Human',30.9,29.4,19.9,19.8],['Wheat',27.3,27.1,22.7,22.8],['Sea urchin',32.8,32.1,17.7,17.3],['E. coli (bacterium)',24.7,23.6,26.0,25.7]];
+    const show = v.ratio;
+    return `<h3>Base composition of DNA (% of all bases)</h3><div class="tablewrap"><table><thead><tr><th>Source</th><th style="color:var(--A)">A</th><th style="color:var(--T)">T</th><th style="color:var(--G)">G</th><th style="color:var(--C)">C</th>${show?'<th>A ÷ T</th><th>G ÷ C</th>':''}</tr></thead><tbody>`+
+      d.map(r=>`<tr><td>${r[0]}</td>${r.slice(1).map(x=>`<td class="num">${x.toFixed(1)}</td>`).join('')}${show?`<td class="num">${(r[1]/r[2]).toFixed(2)}</td><td class="num">${(r[3]/r[4]).toFixed(2)}</td>`:''}</tr>`).join('')+
+      `</tbody></table></div><div class="row"><button class="btn ghost sm" data-ratio>${show?'Hide ratios':'Calculate ratios'}</button><p class="cap">Data from Chargaff’s lab and others, 1949–1952.</p></div>`;
+  }
+  case 'hershey': {
+    v.run = v.run || [];
+    const card = (i,label,sub,inPellet)=>{
+      const ran = v.run.includes(i);
+      return `<div class="mini"><div><b>${label}</b><p class="cap">${sub}</p></div>${tube(ran,inPellet)}
+        ${ran?`<p style="margin:0"><b>Most radioactivity:</b> ${inPellet?'in the pellet (inside the bacteria)':'in the liquid (with the empty coats)'}</p>`:`<button class="btn sm" data-hershey="${i}">Infect, blend, spin</button>`}</div>`;
+    };
+    return `<h3>Two batches of phages</h3><div class="two">${card(0,'Batch 1: ³⁵S','Radioactive sulfur labels the protein coat',false)}${card(1,'Batch 2: ³²P','Radioactive phosphorus labels the DNA',true)}</div>`;
+  }
+  case 'photo51': {
+    v.seen = v.seen || [];
+    const notes = [
+      'The X: a cross-shaped pattern of spots is the signature of a helix. The angle of the arms shows how steeply the helix winds.',
+      'Rows of spots (layer lines): their spacing shows the helix repeats every 34 Å along its length. That is one full turn.',
+      'Dark arcs at top and bottom: something repeats every 3.4 Å. These are flat bases stacked on top of each other like a pile of coins.'
+    ];
+    const pos = [[50,50],[63,38],[50,9]];
+    return `<h3>The X-ray pattern (drawing based on Photo 51)</h3>
+      <div class="film"><canvas id="filmCanvas" width="600" height="600" aria-label="Drawing of an X-shaped X-ray diffraction pattern"></canvas>
+      ${pos.map((p,i)=>`<button class="hot ${v.seen.includes(i)?'seen':''}" style="left:${p[0]}%;top:${p[1]}%" data-hot="${i}" aria-label="Clue ${i+1}">${i+1}</button>`).join('')}</div>
+      <ol class="notes">${v.seen.slice().sort().map(i=>`<li><b>Clue ${i+1}.</b> ${notes[i]}</li>`).join('')}</ol>`;
+  }
+  case 'backbone': {
+    const m = v.model || 'pauling';
+    return `<h3>Cross-sections: looking down the helix</h3>
+      <div class="row"><button class="btn sm ${m==='pauling'?'':'ghost'}" data-bb="pauling">Pauling’s model</button><button class="btn sm ${m==='out'?'':'ghost'}" data-bb="out">Backbone outside</button></div>
+      <div class="mini" style="align-items:center">${crossSection(m)}
+      <p class="cap">${m==='pauling'?'Three strands. Negative phosphates (P) are crowded into the center, and bases point outward into the water.':'Two strands. Phosphates (P) sit on the outside, touching water. Bases point inward and meet in the middle.'}</p></div>`;
+  }
+  case 'stack': {
+    if(v.twist==null){ v.twist=0; v.rise=5; }
+    const s3 = has3D();
+    return `<h3>Model stand</h3>${s3?`<div class="stage3d tall" id="stage3d"><span class="stagehint">Drag to rotate the view</span><button class="viewbtn" data-view>Reset view</button></div>`:''}
+      <div class="sliders"><label for="twist">Twist per base pair <output id="twistOut">${v.twist}°</output><input type="range" id="twist" min="0" max="60" step="1" value="${v.twist}"></label>
+      <label for="rise">Rise per base pair <output id="riseOut">${v.rise.toFixed(1)} Å</output><input type="range" id="rise" min="1" max="6" step="0.1" value="${v.rise}"></label></div>
+      <div id="stackRead" aria-live="polite">${stackReadout(v)}</div>`;
+  }
+  case 'pairing': {
+    if(has3D()) return pair3DHTML(v);
+    v.ready = true;
+    v.l = v.l||'A'; v.r = v.r||'G';
+    const side = (s)=>`<div class="side"><span class="eyebrow">${s==='l'?'Left':'Right'}</span>${['A','G','C','T'].map(b=>`<button class="basebtn" style="--bc:${BASECOL(b)};color:${BASECOL(b)}" aria-pressed="${v[s]===b}" data-base="${s}${b}">${b}</button>`).join('')}</div>`;
+    const res = pairVerdict(v.l,v.r);
+    return `<h3>Pair-fitting bench</h3><div class="picker">${side('l')}${side('r')}</div>
+      <div class="mini" style="align-items:center">${pairSVG(v.l,v.r)}<p class="verdict" style="margin:0;color:${res.ok?'var(--ok)':'var(--bad)'}">${res.text}</p></div>`;
+  }
+  case 'antiparallel': {
+    v.rot = v.rot || {}; v.tried = v.tried || {};
+    const panel = (k,label,dirs)=>`<div class="mini rot"><b>${label}</b>${arrowsSVG(dirs,v.rot[k])}
+      <button class="btn sm" data-rot="${k}">Rotate 180°</button>
+      <p class="cap">${v.tried[k]? (k==='para'? (v.rot[k]?'Rotated: both arrows now point up. It does not match the original.':'Back to the original.') : (v.rot[k]?'Rotated: one arrow still points down and one up. Identical to the original.':'Back to the original.')) :'Original position.'}</p></div>`;
+    return `<h3>Symmetry test</h3><div class="two">${panel('para','Parallel strands',['down','down'])}${panel('anti','Antiparallel strands',['down','up'])}</div>`;
+  }}
+  return '';
+}
+
+function tube(ran,inPellet){
+  const glow='#F5C542';
+  return `<svg viewBox="0 0 120 150" role="img" aria-label="Centrifuge tube">
+   <path d="M35 8 h50 v104 a25 25 0 0 1 -50 0z" fill="var(--accent-soft)" stroke="var(--muted)" stroke-width="2"/>
+   <path d="M37 40 h46 v72 a23 23 0 0 1 -46 0z" fill="var(--sheet)" opacity=".7"/>
+   ${[...Array(10)].map((_,i)=>`<circle cx="${45+(i*13)%32}" cy="${52+(i*17)%55}" r="3" fill="${ran&&!inPellet?glow:'var(--muted)'}" opacity="${ran&&!inPellet?1:.5}"/>`).join('')}
+   <ellipse cx="60" cy="126" rx="17" ry="7" fill="${ran&&inPellet?glow:'var(--muted)'}" opacity="${ran&&inPellet?1:.6}"/>
+   <text x="92" y="70" font-size="10" fill="var(--muted)" font-family="IBM Plex Mono,monospace">liquid</text>
+   <text x="80" y="140" font-size="10" fill="var(--muted)" font-family="IBM Plex Mono,monospace">pellet</text>
+  </svg>`;
+}
+
+function crossSection(m){
+  let s = `<svg viewBox="0 0 240 240" role="img" aria-label="Cross-section of helix model">`;
+  for(let i=0;i<26;i++){ const a=i*2.4, r=108+ (i%3)*4; s+=`<circle cx="${120+r*Math.cos(a)}" cy="${120+r*Math.sin(a)}" r="3" fill="var(--C)" opacity=".35"/>`; }
+  s += `<text x="120" y="16" text-anchor="middle" font-size="10" fill="var(--muted)" font-family="IBM Plex Mono,monospace">water</text>`;
+  s += `<circle cx="120" cy="120" r="92" fill="none" stroke="var(--line)" stroke-dasharray="4 4"/>`;
+  const P = (x,y)=>`<circle cx="${x}" cy="${y}" r="11" fill="var(--T)"/><text x="${x}" y="${y+4}" text-anchor="middle" font-size="11" font-weight="700" fill="#1a1a1a" font-family="IBM Plex Mono,monospace">P</text>`;
+  if(m==='pauling'){
+    for(let i=0;i<3;i++){ const a=i*2.094-1.57;
+      const bx=120+75*Math.cos(a), by=120+75*Math.sin(a);
+      s+=`<line x1="${120+20*Math.cos(a)}" y1="${120+20*Math.sin(a)}" x2="${bx}" y2="${by}" stroke="var(--G)" stroke-width="10" stroke-linecap="round"/>`;}
+    for(let i=0;i<3;i++){ const a=i*2.094-1.57; s+=P(120+18*Math.cos(a),120+18*Math.sin(a)); }
+    s+=`<text x="120" y="232" text-anchor="middle" font-size="11" fill="var(--bad)" font-family="IBM Plex Mono,monospace">− − − charges crowded together</text>`;
+  } else {
+    s+=`<line x1="44" y1="120" x2="118" y2="120" stroke="var(--A)" stroke-width="12" stroke-linecap="round"/><line x1="122" y1="120" x2="196" y2="120" stroke="var(--T)" stroke-width="12" stroke-linecap="round"/>`;
+    s+=P(36,120)+P(204,120);
+    s+=`<text x="120" y="232" text-anchor="middle" font-size="11" fill="var(--ok)" font-family="IBM Plex Mono,monospace">charges face the water</text>`;
+  }
+  return s+`</svg>`;
+}
+
+const PUR = b => b==='A'||b==='G';
+function pairVerdict(l,r){
+  const pl=PUR(l), pr=PUR(r);
+  if(pl&&pr) return {ok:false,text:`Too wide: two purines span about 25 Å. The helix would bulge.`};
+  if(!pl&&!pr) return {ok:false,text:`Too narrow: two pyrimidines span about 15 Å. The helix would pinch in.`};
+  const k=[l,r].sort().join('');
+  if(k==='AT') return {ok:true,text:`Fits! A–T is 20 Å wide, held by 2 hydrogen bonds.`};
+  if(k==='CG') return {ok:true,text:`Fits! G–C is 20 Å wide, held by 3 hydrogen bonds.`};
+  return {ok:false,text:`Right width, but the hydrogen bonds don’t line up. This pair won’t hold.`};
+}
+function pairSVG(l,r){
+  const sc=9, L=(PUR(l)?12.5:7.5)*sc, R=(PUR(r)?12.5:7.5)*sc, total=L+R, rail=20*sc, W=300, cx=W/2;
+  const x0 = cx-total/2;
+  const k=[l,r].sort().join(''); const nb = k==='AT'?2:k==='CG'?3:0;
+  let s=`<svg viewBox="0 0 ${W} 150" role="img" aria-label="Base pair ${l} with ${r}">`;
+  s+=`<line x1="${cx-rail/2}" y1="10" x2="${cx-rail/2}" y2="120" stroke="var(--ink)" stroke-width="4"/><line x1="${cx+rail/2}" y1="10" x2="${cx+rail/2}" y2="120" stroke="var(--ink)" stroke-width="4"/>`;
+  s+=`<text x="${cx}" y="142" text-anchor="middle" font-size="12" fill="var(--muted)" font-family="IBM Plex Mono,monospace">backbones 20 Å apart · this pair ≈ ${(total/sc).toFixed(0)} Å</text>`;
+  const gap = nb?10:4;
+  s+=`<rect x="${x0}" y="48" width="${L-gap/2}" height="34" rx="6" fill="${BASECOL(l)}"/><text x="${x0+(L-gap/2)/2}" y="71" text-anchor="middle" font-size="18" font-weight="800" fill="#fff" font-family="Bricolage Grotesque,sans-serif">${l}</text>`;
+  s+=`<rect x="${x0+L+gap/2}" y="48" width="${R-gap/2}" height="34" rx="6" fill="${BASECOL(r)}"/><text x="${x0+L+gap/2+(R-gap/2)/2}" y="71" text-anchor="middle" font-size="18" font-weight="800" fill="#fff" font-family="Bricolage Grotesque,sans-serif">${r}</text>`;
+  s+=`<text x="${x0+(L-gap/2)/2}" y="40" text-anchor="middle" font-size="10" fill="var(--muted)" font-family="IBM Plex Mono,monospace">${PUR(l)?'2 rings':'1 ring'}</text>`;
+  s+=`<text x="${x0+L+gap/2+(R-gap/2)/2}" y="40" text-anchor="middle" font-size="10" fill="var(--muted)" font-family="IBM Plex Mono,monospace">${PUR(r)?'2 rings':'1 ring'}</text>`;
+  for(let i=0;i<nb;i++){ const y=54+i*(22/(nb-1||1)); s+=`<line x1="${x0+L-gap/2-2}" y1="${y}" x2="${x0+L+gap/2+2}" y2="${y}" stroke="var(--ink)" stroke-width="2" stroke-dasharray="2 2"/>`; }
+  return s+`</svg>`;
+}
+function arrowsSVG(dirs,rot){
+  const arrow=(x,d,col)=>{ const y1=d==='down'?25:155, y2=d==='down'?155:25, head=d==='down'?`${x-9},${y2-14} ${x+9},${y2-14} ${x},${y2}`:`${x-9},${y2+14} ${x+9},${y2+14} ${x},${y2}`;
+    return `<line x1="${x}" y1="${y1}" x2="${x}" y2="${d==='down'?y2-12:y2+12}" stroke="${col}" stroke-width="6"/><polygon points="${head}" fill="${col}"/>
+    <text x="${x+12}" y="${y1+4}" font-size="12" fill="var(--muted)" font-family="IBM Plex Mono,monospace">5′</text><text x="${x+12}" y="${y2+4}" font-size="12" fill="var(--muted)" font-family="IBM Plex Mono,monospace">3′</text>`; };
+  return `<svg viewBox="0 0 260 180" role="img" aria-label="Two strands shown as arrows"><g class="spin" style="transform:rotate(${rot?180:0}deg)">
+    ${[...Array(6)].map((_,i)=>`<line x1="100" y1="${40+i*20}" x2="160" y2="${40+i*20}" stroke="var(--line)" stroke-width="4"/>`).join('')}
+    ${arrow(95,dirs[0],'var(--accent)')}${arrow(165,dirs[1],'var(--A)')}</g></svg>`;
+}
+
+function drawFilm(){
+  const c=$('filmCanvas'); if(!c) return; const g=c.getContext('2d'); const W=600,cx=300,cy=300;
+  g.fillStyle='#0D141D'; g.fillRect(0,0,W,W);
+  const rg=g.createRadialGradient(cx,cy,10,cx,cy,300); rg.addColorStop(0,'rgba(220,230,240,.18)'); rg.addColorStop(1,'rgba(220,230,240,0)');
+  g.fillStyle=rg; g.fillRect(0,0,W,W);
+  const spot=(x,y,rx,ry,a)=>{ g.save(); g.translate(x,y); g.scale(rx,ry); const gr=g.createRadialGradient(0,0,0,0,0,1); gr.addColorStop(0,`rgba(235,242,250,${a})`); gr.addColorStop(1,'rgba(235,242,250,0)'); g.fillStyle=gr; g.beginPath(); g.arc(0,0,1,0,7); g.fill(); g.restore(); };
+  const dy=24;
+  for(let n=1;n<=9;n++){ if(n===4) continue; const a=Math.max(.25,.95-n*.07);
+    [-1,1].forEach(sy=>[-1,1].forEach(sx=>{ spot(cx+sx*n*18, cy+sy*n*dy, 14, 7, a); spot(cx+sx*(n*18+22), cy+sy*n*dy, 9, 5, a*.5); })); }
+  [-1,1].forEach(sy=>{ g.save(); g.strokeStyle='rgba(235,242,250,.85)'; g.lineWidth=16; g.filter='blur(4px)'; g.beginPath(); g.arc(cx,cy,255,sy<0?-Math.PI/2-.35:Math.PI/2-.35,sy<0?-Math.PI/2+.35:Math.PI/2+.35); g.stroke(); g.restore(); });
+  g.fillStyle='rgba(0,0,0,.85)'; g.beginPath(); g.arc(cx,cy,26,0,7); g.fill();
+}
+
+/* ---------------- finale ---------------- */
+function renderFinale(){
+  const sc=score(), max=TOTAL_TASKS*10;
+  return `<div class="filehead"><div class="eyebrow">25 April 1953 · <i>Nature</i></div><h2>“Molecular structure of nucleic acids”</h2>
+   <div class="who">Your team rebuilt the double helix from the evidence</div></div>
+   <div class="row" style="align-items:center;gap:24px"><div><div class="big">${sc}</div><div class="cap">points out of ${max}</div></div>
+   <p style="margin:0;max-width:46ch">${sc>=max*.85?'Outstanding lab work. Your team reasoned like crystallographers.':sc>=max*.6?'Solid work. Look back at the questions that took more than one try.':'You finished the model. Revisit the case files that took several tries and talk through the evidence.'}</p></div>
+   <section class="evidence"><h3>Who found what</h3><ul class="credits">
+    <li><b>Avery, MacLeod &amp; McCarty</b>1944: DNA carries the instructions.</li>
+    <li><b>Erwin Chargaff</b>1950: A = T and G = C.</li>
+    <li><b>Hershey &amp; Chase</b>1952: DNA, not protein, enters the cell.</li>
+    <li><b>Rosalind Franklin &amp; Raymond Gosling</b>1952: Photo 51 and the measurements: helix, 34 Å turn, 3.4 Å stacking, backbone outside, symmetry.</li>
+    <li><b>Maurice Wilkins</b>King’s College X-ray work; showed Photo 51 to Watson.</li>
+    <li><b>Linus Pauling</b>His wrong triple helix pushed the race forward.</li>
+    <li><b>Jerry Donohue</b>Corrected the chemical form of the bases.</li>
+    <li><b>James Watson &amp; Francis Crick</b>1953: combined all the evidence into the model.</li>
+   </ul></section>
+   <section class="evidence"><h3>Discuss: why “discovery” has quotation marks</h3>
+    <ol class="disc">
+     <li>Watson and Crick built their model using Franklin’s data, some of it shown to them without her knowledge. Should they get credit for “discovering” the structure? Who else deserves credit?</li>
+     <li>The 1962 Nobel Prize went to Watson, Crick, and Wilkins. Franklin had died in 1958, and the prize is not awarded after death. How should history remember her role?</li>
+     <li>Which single piece of evidence do you think was most important? Defend your choice with what it told scientists.</li>
+     <li>Watson and Crick did no new experiments. Is building a model from other people’s data real science? Why or why not?</li>
+    </ol></section>
+   <div class="nav"><button class="btn ghost" data-go="review">← Back to review</button><button class="btn ghost" id="resetBtn">Play again</button></div>
+   <div id="resetConfirm"></div>`;
+}
+
+function render(){
+  const f=$('file');
+  if(S.view==='start') f.innerHTML=renderStart();
+  else if(S.view==='finale') f.innerHTML=renderFinale();
+  else f.innerHTML=renderStation(ALL.find(s=>s.id===S.view));
+  renderSteps(); renderBlueprint(); drawFilm(); mount3D(); save();
+}
+
+/* ---------------- events ---------------- */
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b) return;
+  const d=b.dataset;
+  if(d.go){ go(d.go); return; }
+  if(b.id==='startBtn'){ S.team=($('teamInput').value||'').trim()||'Lab team'; const ui=unlockedIndex(); go(ui>=ALL.length?'finale':ALL[ui].id); return; }
+  if(b.id==='resetBtn'){ $('resetConfirm').innerHTML=`<div class="hint">Erase all answers and points? <button class="btn sm" id="resetYes">Yes, start over</button> <button class="btn ghost sm" id="resetNo">Cancel</button></div>`; return; }
+  if(b.id==='resetNo'){ $('resetConfirm').innerHTML=''; return; }
+  if(b.id==='resetYes'){ S={view:'start',team:'',tasks:{},vis:{},done:{}}; render(); return; }
+  if(d.avery!==undefined){ const v=vis('avery'); if(!v.run.includes(+d.avery)) v.run.push(+d.avery); v.ready=v.run.length>=4; render(); return; }
+  if(d.ratio!==undefined){ const v=vis('chargaff'); v.ratio=!v.ratio; render(); return; }
+  if(d.hershey!==undefined){ const v=vis('hershey'); if(!v.run.includes(+d.hershey)) v.run.push(+d.hershey); v.ready=v.run.length>=2; render(); return; }
+  if(d.hot!==undefined){ const v=vis('photo51'); if(!v.seen.includes(+d.hot)) v.seen.push(+d.hot); v.ready=v.seen.length>=3; render(); return; }
+  if(d.bb){ vis('backbone').model=d.bb; render(); return; }
+  if(d.base){ vis('pairing')[d.base[0]]=d.base[1]; render(); return; }
+  if(d.partner){ const v=vis('pairing'), g=v.rungs[v.cur]; g.r=d.partner; g.turned=true; g.flipped=Math.random()<.5; render(); return; }
+  if(d.turn!==undefined){ const v=vis('pairing'), g=v.rungs[v.cur]; g.turned=!g.turned; render(); return; }
+  if(d.flip!==undefined){ const v=vis('pairing'), g=v.rungs[v.cur]; g.flipped=!g.flipped; render(); return; }
+  if(d.lock!==undefined){ const v=vis('pairing'), g=v.rungs[v.cur]; if(pairFit(g.l,g.r,g.turned,g.flipped).ok){ g.done=true; v.cur++; v.ready=v.cur>=v.rungs.length; } render(); return; }
+  if(d.view!==undefined){ resetView(); return; }
+  if(d.rot){ const v=vis('antiparallel'); v.rot[d.rot]=!v.rot[d.rot]; v.tried[d.rot]=true; v.ready=v.tried.para&&v.tried.anti;
+    const svgG=b.parentElement.querySelector('g.spin'); if(svgG) svgG.style.transform=`rotate(${v.rot[d.rot]?180:0}deg)`;
+    setTimeout(render, matchMedia('(prefers-reduced-motion: reduce)').matches?0:950); return; }
+  if(d.mc){ const ts=S.tasks[d.mc]=S.tasks[d.mc]||{tries:0,solved:false,picked:[],vals:[]}; if(ts.solved) return;
+    const [sid,ti]=d.mc.split(':'); const t=ALL.find(s=>s.id===sid).tasks[+ti]; const j=+d.j; ts.tries++;
+    if(t.opts[j][2]) ts.solved=true; else ts.picked.push(j); render(); return; }
+  if(d.num){ const ts=S.tasks[d.num]=S.tasks[d.num]||{tries:0,solved:false,picked:[],vals:[]}; const [sid,ti]=d.num.split(':'); const t=ALL.find(s=>s.id===sid).tasks[+ti];
+    ts.vals=t.fields.map((_,j)=>document.getElementById(`n-${d.num}-${j}`).value.trim());
+    if(ts.vals.some(v=>v==='')) return;
+    ts.tries++; ts.solved=t.fields.every((f,j)=>Math.abs(parseFloat(ts.vals[j])-f[1])<0.51); render(); return; }
+});
+document.addEventListener('keydown',e=>{ if(e.key==='Enter'&&e.target.matches('.numrow input')){ const btn=e.target.closest('.task').querySelector('[data-num]'); if(btn) btn.click(); } if(e.key==='Enter'&&e.target.id==='teamInput') $('startBtn').click(); });
+document.addEventListener('input',e=>{
+  const id=e.target.id; if(id!=='twist'&&id!=='rise') return;
+  const v=vis('stack'); v[id]=parseFloat(e.target.value);
+  $('twistOut').textContent=v.twist+'°'; $('riseOut').textContent=v.rise.toFixed(1)+' Å';
+  $('stackRead').innerHTML=stackReadout(v);
+  if(R3&&R3.mode==='stack') updateStack(v);
+  if(stackMatch(v)) v.ready=true; save();
+});
+document.addEventListener('change',e=>{ if(e.target.id==='twist'||e.target.id==='rise'){ const v=vis('stack'); if(v.ready && !v.shown){ v.shown=true; render(); } } });
+function go(id){ S.view=id; render(); const top=$('file').getBoundingClientRect().top; if(top<0) $('file').scrollIntoView({behavior:'smooth',block:'start'}); }
+
+/* ---------------- 3D model bench ---------------- */
+const LEFTSEQ=['A','G','T','C'];
+// hydrogen-bond edge, read along the base's +v side to -v side (D = donor, A = acceptor)
+const INTR={A:['D','A'],T:['D','A'],G:['A','D','D'],C:['A','A','D']};
+const Lof=b=>PUR(b)?10.5:5.5;
+const vlist=n=>n===2?[1.2,-1.2]:[1.8,0,-1.8];
+function initPair(v){ if(!v.rungs){ v.rungs=LEFTSEQ.map(l=>({l,r:null,turned:true,flipped:false,done:false})); v.cur=0; } }
+function pairFit(l,r,turned,flipped){
+  const pl=PUR(l),pr=PUR(r);
+  if(pl&&pr) return {ok:false,state:'wide',text:'Too wide: two purines span about 25 Å and crash into each other. Try a smaller partner.'};
+  if(!pl&&!pr) return {ok:false,state:'narrow',text:'Too narrow: two pyrimidines leave a gap too wide for hydrogen bonds to reach across.'};
+  if(turned) return {ok:false,state:'turned',text:'The bonding edge is facing the backbone. Turn the base around.'};
+  const A=INTR[l], B=INTR[r];
+  if(A.length!==B.length) return {ok:false,state:'mismatch',text:`Right width, but ${l} has ${A.length} bonding sites and ${r} has ${B.length}. They can’t line up. Try another partner.`};
+  const va=vlist(A.length);
+  const right=B.map((t,i)=>({t,z:flipped?va[i]:-va[i]}));
+  const sites=A.map((t,i)=>{ const m=right.find(s=>Math.abs(s.z-va[i])<.01); return {z:va[i],ok:!!m&&m.t!==t}; });
+  if(sites.every(s=>s.ok)) return {ok:true,state:'ok',sites,text:`It fits! ${A.length} hydrogen bonds hold ${l}–${r} together, and the pair is exactly 20 Å wide.`};
+  return {ok:false,state:'clash',sites,text:'Right width and site count, but donors face donors and acceptors face acceptors. Flip it over.'};
+}
+function pair3DHTML(v){
+  initPair(v);
+  const n=v.rungs.length, cur=v.cur, r=v.rungs[cur];
+  const chips=v.rungs.map((g,i)=>`<span class="chip ${g.done?'ok':i===cur?'cur':''}">${g.l}–${g.done?g.r:'?'}</span>`).join('');
+  let ctl='';
+  if(cur>=n) ctl=`<p class="verdict" style="color:var(--ok);margin:0">All four pairs fit. Drag the model to inspect your ladder.</p>`;
+  else {
+    const fit=r.r?pairFit(r.l,r.r,r.turned,r.flipped):null;
+    ctl=`<div class="row" style="align-items:center"><span>Strand 1 base: <b style="color:${BASECOL(r.l)}">${r.l}</b>. Pick a partner:</span>
+      ${['A','G','C','T'].map(b=>`<button class="basebtn" style="--bc:${BASECOL(b)};color:${BASECOL(b)}" aria-pressed="${r.r===b}" data-partner="${b}">${b}</button>`).join('')}</div>`;
+    if(r.r) ctl+=`<div class="row"><button class="btn ghost sm" data-turn>↻ Turn around</button><button class="btn ghost sm" data-flip>⇅ Flip over</button><button class="btn sm" data-lock ${fit.ok?'':'disabled'}>Lock in pair</button></div>
+      <p class="verdict" style="margin:0;color:${fit.ok?'var(--ok)':'var(--bad)'}">${fit.text}</p>`;
+  }
+  return `<h3>3D pair-fitting bench</h3><div class="chips">${chips}</div>
+    <div class="stage3d" id="stage3d"><span class="stagehint">Drag to rotate the view</span><button class="viewbtn" data-view>Reset view</button></div>
+    <div class="legend"><span><i class="sw"><i class="lg-don"></i></i>Donor (H sticks out)</span><span><i class="sw"><i class="lg-acc"></i></i>Acceptor</span><span><i class="sw"><i class="lg-bond"></i></i>Hydrogen bond</span><span>Backbones 20 Å apart</span></div>${ctl}`;
+}
+const stackMatch=v=>Math.abs(v.twist-36)<0.5 && Math.abs(v.rise-3.4)<0.05;
+const fmt=x=>Math.abs(x-Math.round(x))<0.05?String(Math.round(x)):x.toFixed(1);
+function stackReadout(v){
+  const tw=v.twist, rise=v.rise; let h='';
+  if(tw===0) h+=`<p class="cap">With no twist, the pairs stack into a straight ladder that never turns. Photo 51 says the molecule is a helix.</p>`;
+  else { const ppt=360/tw, len=ppt*rise;
+    h+=`<div class="work">${frac('360°','1 turn')} × ${frac('1 pair',tw+'°')} = ${frac(fmt(ppt)+' pairs','1 turn')}</div>
+        <div class="work">${frac(fmt(ppt)+' pairs','1 turn')} × ${frac(rise.toFixed(1)+' Å','1 pair')} = ${frac(fmt(len)+' Å','1 turn')}</div>`; }
+  if(rise<3.35) h+=`<p class="verdict" style="color:var(--bad);margin:8px 0 0">Crash! Each flat base pair is about 3.4 Å thick, so these pairs overlap.</p>`;
+  else if(stackMatch(v)) h+=`<p class="verdict" style="color:var(--ok);margin:8px 0 0">Match! 3.4 Å between pairs and 34 Å per turn, just like Photo 51.</p>`;
+  else h+=`<p class="cap" style="margin-top:8px">Target from Photo 51: 3.4 Å between pairs, 34 Å per full turn.</p>`;
+  return h;
+}
+
+let R3=null, no3D=false;
+function has3D(){
+  if(no3D) return false; if(R3) return true;
+  if(!window.THREE){ no3D=true; return false; }
+  try{
+    const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
+    renderer.setPixelRatio(Math.min(2,window.devicePixelRatio||1));
+    const scene=new THREE.Scene(), camera=new THREE.PerspectiveCamera(38,1.6,0.1,2000);
+    scene.add(new THREE.HemisphereLight(0xffffff,0x334455,0.95));
+    const dl=new THREE.DirectionalLight(0xffffff,0.75); dl.position.set(20,40,30); scene.add(dl);
+    const root=new THREE.Group(), bonds=new THREE.Group(); scene.add(root,bonds);
+    R3={renderer,scene,camera,root,bonds,live:null,mode:null,bondsDirty:false,
+        orbit:{theta:.3,phi:.95,dist:40,target:new THREE.Vector3(),targetY:0}};
+    attachOrbit(renderer.domElement); requestAnimationFrame(loop3d);
+    return true;
+  }catch(e){ no3D=true; return false; }
+}
+function attachOrbit(el){
+  let drag=null;
+  el.addEventListener('pointerdown',e=>{ drag={x:e.clientX,y:e.clientY}; try{el.setPointerCapture(e.pointerId);}catch(_){} });
+  el.addEventListener('pointermove',e=>{ if(!drag) return; const o=R3.orbit;
+    o.theta-=(e.clientX-drag.x)*0.01; o.phi=Math.min(2.85,Math.max(0.2,o.phi-(e.clientY-drag.y)*0.01)); drag={x:e.clientX,y:e.clientY}; });
+  const end=()=>{drag=null;}; el.addEventListener('pointerup',end); el.addEventListener('pointercancel',end);
+}
+function resetView(){ if(!R3) return; const o=R3.orbit; if(R3.mode==='stack'){o.theta=.4;o.phi=1.3;} else {o.theta=.3;o.phi=.95;} }
+function disposeTree(o){ o.traverse(c=>{ if(c.geometry) c.geometry.dispose(); if(c.material){ (Array.isArray(c.material)?c.material:[c.material]).forEach(m=>{ if(m.map) m.map.dispose(); m.dispose(); }); } }); }
+function clearGroup(g){ while(g.children.length){ const c=g.children[0]; g.remove(c); disposeTree(c); } }
+function clearLive(){ if(R3.live){ R3.scene.remove(R3.live.outer); disposeTree(R3.live.outer); R3.live=null; } }
+function mat(color){ return new THREE.MeshStandardMaterial({color:new THREE.Color(color),roughness:.45,metalness:.05}); }
+function letterSprite(ch){
+  const c=document.createElement('canvas'); c.width=c.height=64; const g=c.getContext('2d');
+  g.fillStyle='#fff'; g.font='800 46px "Bricolage Grotesque", sans-serif'; g.textAlign='center'; g.textBaseline='middle'; g.fillText(ch,32,35);
+  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false})); s.scale.set(2.6,2.6,1); return s;
+}
+function baseHolder(b){
+  const L=Lof(b), k=0.7, pts=[];
+  if(PUR(b)){ const Lh=L-4, Rc=Lh/2, R=Rc/0.866, c=4+Rc; pts.push([0,0],[1.7,-0.62*R],[4,-R/2],[c,-R],[L,-R/2],[L,R/2],[c,R],[4,R/2],[1.7,0.62*R]); }
+  else { const Rc=L/2, R=Rc/0.866; pts.push([0,-R/2],[Rc,-R],[L,-R/2],[L,R/2],[Rc,R],[0,R/2]); }
+  const sh=new THREE.Shape(); pts.forEach((p,i)=>{ const x=p[0], y=-p[1]*k; i?sh.lineTo(x,y):sh.moveTo(x,y); });
+  const geo=new THREE.ExtrudeGeometry(sh,{depth:1,bevelEnabled:false}); geo.rotateX(-Math.PI/2); geo.translate(0,-.5,0);
+  const holder=new THREE.Group(), mesh=new THREE.Mesh(geo,mat(tok(b))); mesh.userData.base=true; holder.add(mesh); holder.userData.mesh=mesh;
+  holder.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo),new THREE.LineBasicMaterial({color:0x0d141d,transparent:true,opacity:.35})));
+  const vs=vlist(INTR[b].length);
+  INTR[b].forEach((t,i)=>{ let m;
+    if(t==='D'){ const g=new THREE.ConeGeometry(.36,.8,14); g.rotateZ(-Math.PI/2); m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:0xf4f7fb,roughness:.3})); m.position.set(L+.4,0,vs[i]); }
+    else { const g=new THREE.TorusGeometry(.38,.13,8,20); g.rotateY(Math.PI/2); m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:0xffcf5a,roughness:.3})); m.position.set(L+.4,0,vs[i]); }
+    holder.add(m); });
+  const s=letterSprite(b); s.position.set(L*.55,1.5,0); holder.add(s);
+  return holder;
+}
+function placedBase(b,side,y){
+  const L=Lof(b), outer=new THREE.Group(), inner=new THREE.Group(), holder=baseHolder(b);
+  inner.position.x=L/2; holder.position.x=-L/2; inner.add(holder); outer.add(inner);
+  outer.position.set(side<0?-10:10,y,0); if(side>0) outer.rotation.y=Math.PI;
+  return {outer,inner,holder,L};
+}
+function bondGroup(l,r,y,sites){
+  const g=new THREE.Group(); if(!sites) return g;
+  const xL=-10+Lof(l)+.85, xR=10-Lof(r)-.85, len=xR-xL;
+  sites.forEach(s=>{ const col=new THREE.Color(s.ok?'#5BD08F':'#F2735C');
+    for(let i=0;i<3;i++){ const a=xL+len*(i/3)+len*.06, b=xL+len*((i+1)/3)-len*.06;
+      const geo=new THREE.CylinderGeometry(.13,.13,b-a,6); geo.rotateZ(Math.PI/2);
+      const m=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:col})); m.position.set((a+b)/2,y,s.z); g.add(m); } });
+  return g;
+}
+function addRails(g,yTop,yBot,ys){
+  [-10,10].forEach((x,si)=>{
+    const h=yTop-yBot, geo=new THREE.CylinderGeometry(.7,.7,h,12), m=new THREE.Mesh(geo,mat(si?tok('A'):tok('accent')));
+    m.position.set(x,(yTop+yBot)/2,0); g.add(m);
+    ys.forEach(y=>{ const p=new THREE.Mesh(new THREE.SphereGeometry(1.1,16,12),mat(tok('T'))); p.position.set(x,y,0); g.add(p); });
+  });
+}
+function tint(holder,on){ holder.userData.mesh.material.emissive.setHex(on?0x661111:0x000000); }
+function syncPair(v){
+  initPair(v);
+  if(R3.mode!=='pair'){ clearLive(); R3.mode='pair'; resetView(); R3.orbit.dist=40; }
+  const n=v.rungs.length, allDone=v.cur>=n, cur=Math.min(v.cur,n-1), yOf=k=>-k*3.4;
+  clearGroup(R3.root); clearGroup(R3.bonds);
+  const shown=allDone?n:v.cur+1;
+  addRails(R3.root,3,yOf(shown-1)-3,[...Array(shown)].map((_,k)=>yOf(k)));
+  let leftCur=null;
+  for(let k=0;k<shown;k++){ const g=v.rungs[k], y=yOf(k);
+    const lb=placedBase(g.l,-1,y); R3.root.add(lb.outer); if(k===cur&&!allDone) leftCur=lb;
+    if(g.done){ R3.root.add(placedBase(g.r,1,y).outer); R3.root.add(bondGroup(g.l,g.r,y,pairFit(g.l,g.r,false,false).sites)); }
+  }
+  const g=v.rungs[cur], key=allDone?'':cur+':'+(g.r||'');
+  if(R3.live&&R3.live.key!==key) clearLive();
+  if(!allDone&&g.r){
+    if(!R3.live){ const p=placedBase(g.r,1,yOf(cur)); p.key=key; p.inner.rotation.y=g.turned?Math.PI:0; p.inner.rotation.x=g.flipped?Math.PI:0; R3.live=p; R3.scene.add(p.outer); }
+    const L=R3.live; L.ty=g.turned?Math.PI:0; L.tx=g.flipped?Math.PI:0;
+    L.fit=pairFit(g.l,g.r,g.turned,g.flipped); L.l=g.l; L.r=g.r; L.y=yOf(cur); R3.bondsDirty=true;
+    const wide=L.fit.state==='wide'; tint(L.holder,wide); if(leftCur) tint(leftCur.holder,wide);
+  }
+  R3.orbit.targetY=allDone?yOf(n-1)/2:yOf(cur);
+}
+function syncStack(v){
+  if(R3.mode!=='stack'){
+    clearLive(); clearGroup(R3.root); clearGroup(R3.bonds); R3.mode='stack'; resetView(); R3.stack=[];
+    for(let i=0;i<20;i++){ const l=SEQ[i%SEQ.length], r=COMP[l], grp=new THREE.Group();
+      grp.add(placedBase(l,-1,0).outer, placedBase(r,1,0).outer, bondGroup(l,r,0,pairFit(l,r,false,false).sites));
+      [-10,10].forEach(x=>{ const p=new THREE.Mesh(new THREE.SphereGeometry(1.1,14,10),mat(tok('T'))); p.position.set(x,0,0); grp.add(p); });
+      R3.root.add(grp); R3.stack.push(grp); }
+    R3.tubes=new THREE.Group(); R3.root.add(R3.tubes);
+  }
+  updateStack(v);
+}
+function updateStack(v){
+  const tw=v.twist*Math.PI/180, rise=v.rise, N=R3.stack.length;
+  R3.stack.forEach((g,i)=>{ g.position.y=i*rise; g.rotation.y=i*tw; });
+  clearGroup(R3.tubes);
+  [-10,10].forEach((x,si)=>{ const pts=R3.stack.map((g,i)=>new THREE.Vector3(x*Math.cos(i*tw),i*rise,-x*Math.sin(i*tw)));
+    R3.tubes.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),N*6,.75,8,false),mat(si?tok('A'):tok('accent')))); });
+  const H=(N-1)*rise; R3.orbit.targetY=H/2; R3.orbit.dist=Math.max(50,H*1.2+24);
+  const crash=rise<3.35; R3.stack.forEach(g=>g.traverse(c=>{ if(c.userData.base) c.material.emissive.setHex(crash?0x661111:0); }));
+}
+function size3D(){ const host=R3.renderer.domElement.parentElement; if(!host) return; const w=host.clientWidth||300, h=host.clientHeight||300; R3.renderer.setSize(w,h,false); R3.camera.aspect=w/h; R3.camera.updateProjectionMatrix(); }
+function mount3D(){
+  const host=$('stage3d'); if(!host||!has3D()) return;
+  host.prepend(R3.renderer.domElement); size3D();
+  if(S.view==='pairing') syncPair(vis('pairing')); else if(S.view==='stack') syncStack(vis('stack'));
+}
+function loop3d(){
+  requestAnimationFrame(loop3d);
+  if(!R3.renderer.domElement.isConnected) return;
+  const snap=reduce.matches, o=R3.orbit, L=R3.live;
+  if(L){ const f=snap?1:.14; L.inner.rotation.x+=(L.tx-L.inner.rotation.x)*f; L.inner.rotation.y+=(L.ty-L.inner.rotation.y)*f;
+    const settled=Math.abs(L.tx-L.inner.rotation.x)<.02&&Math.abs(L.ty-L.inner.rotation.y)<.02;
+    if(settled&&R3.bondsDirty){ R3.bondsDirty=false; clearGroup(R3.bonds); if(L.fit.sites) R3.bonds.add(bondGroup(L.l,L.r,L.y,L.fit.sites)); }
+    else if(!settled&&R3.bonds.children.length) clearGroup(R3.bonds); }
+  o.target.y+=(o.targetY-o.target.y)*(snap?1:.12);
+  const c=R3.camera; c.position.set(o.target.x+o.dist*Math.sin(o.phi)*Math.sin(o.theta), o.target.y+o.dist*Math.cos(o.phi), o.target.z+o.dist*Math.sin(o.phi)*Math.cos(o.theta));
+  c.lookAt(o.target); R3.renderer.render(R3.scene,c);
+}
+window.addEventListener('resize',()=>{ if(R3&&R3.renderer.domElement.isConnected) size3D(); });
+
+/* ---------------- helix bench ---------------- */
+const cv=$('helix'), cx2=cv.getContext('2d');
+const SEQ='ATGCGTACCGATTGCAATGCGGTACTAG';
+const COMP={A:'T',T:'A',G:'C',C:'G'};
+const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+let phase=0, last=0;
+function tok(n){ return getComputedStyle(document.documentElement).getPropertyValue('--'+n).trim(); }
+function sizeCanvas(){ const r=cv.getBoundingClientRect(), dpr=window.devicePixelRatio||1; cv.width=Math.max(1,r.width*dpr); cv.height=Math.max(1,r.height*dpr); cx2.setTransform(dpr,0,0,dpr,0,0); }
+function drawHelix(){
+  const W=cv.clientWidth, H=cv.clientHeight, g=cx2; g.clearRect(0,0,W,H);
+  const F={dna:stationDone(STATIONS[0]), ch:stationDone(STATIONS[1]), hc:stationDone(STATIONS[2]), helix:stationDone(STATIONS[3]), bb:stationDone(STATIONS[4]), pair:stationDone(STATIONS[5]), anti:stationDone(STATIONS[6])};
+  const ink=tok('ink'), muted=tok('muted'), line=tok('line'), accent=tok('accent');
+  const mid=W/2;
+  g.font='12px "IBM Plex Mono", monospace'; g.textAlign='center';
+  if(!F.helix){
+    g.setLineDash([6,6]); g.strokeStyle=line; g.lineWidth=2; g.strokeRect(mid-70,30,140,H-80); g.setLineDash([]);
+    g.fillStyle=muted; g.font='700 44px "Bricolage Grotesque", sans-serif'; g.fillText('?',mid,H/2-10);
+    g.font='12px "IBM Plex Mono", monospace';
+    g.fillText(F.dna?'molecule: DNA':'molecule: unknown',mid,H/2+20);
+    g.fillText(F.hc?'role: genetic material ✓':F.dna?'role: carries instructions':'shape: unknown',mid,H/2+38);
+    if(F.ch){ const bs=['A','T','G','C']; bs.forEach((b,i)=>{ const x=mid-54+i*36, y=H/2+70; g.fillStyle=tok(b); g.beginPath(); g.roundRect?g.roundRect(x-14,y-14,28,28,6):g.rect(x-14,y-14,28,28); g.fill(); g.fillStyle='#fff'; g.font='800 15px "Bricolage Grotesque", sans-serif'; g.fillText(b,x,y+5); });
+      g.fillStyle=muted; g.font='12px "IBM Plex Mono", monospace'; g.fillText('A = T   G = C',mid,H/2+104); }
+    return;
+  }
+  const top=34, bottom=H-30, len=bottom-top, turns=2, R=Math.min(62,W*.2), step=len/(turns*10);
+  const ang=y=>((y-top)/len)*turns*Math.PI*2+phase;
+  const xAt=(a,s)=>mid+R*Math.sin(a+s*Math.PI);
+  const zAt=(a,s)=>Math.cos(a+s*Math.PI);
+  const strandW=F.bb?7:2;
+  const segs=[]; for(let s=0;s<2;s++){ if(!F.bb && s===1 && !F.helix) continue; for(let y=top;y<bottom;y+=3){ const a=ang(y), a2=ang(y+3); segs.push({s,y,z:zAt((a+a2)/2,s),x1:xAt(a,s),x2:xAt(a2,s),y2:y+3}); } }
+  const rungs=[]; for(let i=0;i<=turns*10;i++){ const y=top+i*step; rungs.push({y,a:ang(y),i}); }
+  const drawSeg=(sg,alpha)=>{ g.strokeStyle=sg.s===0?accent:tok('A'); if(!F.bb) g.strokeStyle=muted; g.globalAlpha=alpha; g.lineWidth=strandW; g.lineCap='round'; g.beginPath(); g.moveTo(sg.x1,sg.y); g.lineTo(sg.x2,sg.y2); g.stroke(); g.globalAlpha=1; };
+  segs.filter(s=>s.z<0).forEach(s=>drawSeg(s,F.bb?.45:.5));
+  if(F.bb){
+    rungs.forEach(r=>{ const x1=xAt(r.a,0), x2=xAt(r.a,1); const b=SEQ[r.i%SEQ.length], c=COMP[b];
+      if(F.pair){ g.lineWidth=5; g.lineCap='butt'; g.strokeStyle=tok(b); g.beginPath(); g.moveTo(x1,r.y); g.lineTo(mid,r.y); g.stroke(); g.strokeStyle=tok(c); g.beginPath(); g.moveTo(mid,r.y); g.lineTo(x2,r.y); g.stroke();
+        if(Math.abs(x1-x2)>70){ g.fillStyle=ink; g.font='700 10px "IBM Plex Mono", monospace'; g.fillText(b,(x1+mid)/2,r.y-5); g.fillText(c,(x2+mid)/2,r.y-5); } }
+      else { g.lineWidth=3; g.strokeStyle=line; g.beginPath(); g.moveTo(x1,r.y); g.lineTo(x2,r.y); g.stroke(); }
+    });
+  }
+  segs.filter(s=>s.z>=0).forEach(s=>drawSeg(s,1));
+  if(F.bb){ rungs.forEach(r=>{ for(let s=0;s<2;s++){ if(zAt(r.a,s)<0) continue; g.fillStyle=tok('T'); g.beginPath(); g.arc(xAt(r.a,s),r.y,3.2,0,7); g.fill(); } }); }
+  g.fillStyle=muted; g.font='11px "IBM Plex Mono", monospace'; g.textAlign='left';
+  // scale bar: one turn
+  const sx=W-26; g.strokeStyle=muted; g.lineWidth=1; g.beginPath(); g.moveTo(sx,top); g.lineTo(sx,top+len/turns); g.moveTo(sx-4,top); g.lineTo(sx+4,top); g.moveTo(sx-4,top+len/turns); g.lineTo(sx+4,top+len/turns); g.stroke();
+  g.save(); g.translate(sx+12,top+len/turns/2); g.rotate(Math.PI/2); g.textAlign='center'; g.fillText('34 Å · 10 bp',0,0); g.restore();
+  g.textAlign='center';
+  if(F.anti){ g.fillStyle=accent; g.font='700 12px "IBM Plex Mono", monospace'; g.fillText('5′',xAt(ang(top),0),top-12); g.fillText('3′',xAt(ang(bottom),0),bottom+18);
+    g.fillStyle=tok('A'); g.fillText('3′',xAt(ang(top),1),top-12); g.fillText('5′',xAt(ang(bottom),1),bottom+18); }
+  else { g.fillStyle=muted; g.fillText(F.pair?'directions: ?':F.bb?'pairing: ?':'strands: ?  inside: ?',mid,top-12); }
+}
+function loop(t){ const dt=Math.min(50,t-last); last=t; if(!reduce.matches) phase+=dt*0.0006; drawHelix(); requestAnimationFrame(loop); }
+window.addEventListener('resize',()=>{ sizeCanvas(); drawFilm(); });
+sizeCanvas(); render(); requestAnimationFrame(loop);
+if(document.fonts && document.fonts.ready) document.fonts.ready.then(()=>{});
+})();
+</script>
